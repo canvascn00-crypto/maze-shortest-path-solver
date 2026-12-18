@@ -265,6 +265,10 @@ def solve(block):
     sr, sc = divmod(s, W)
     er, ec = divmod(e, W)
     m = abs(sr - er) + abs(sc - ec)
+    if m == 1:
+        # S next to E: the direct step is always a shortest path, so
+        # skip the wall scan and every search strategy entirely.
+        return 1
     if b"#" not in block:
         return m
     n = len(block)
