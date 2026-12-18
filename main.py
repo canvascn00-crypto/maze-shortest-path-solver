@@ -167,10 +167,12 @@ def _continue_uni(unseen_or_vb, fa, n, W, e, d):
     g += list(bits[pad:].translate(_INV))
     g += [1] * W
     q = []
+    append = q.append
+    base = n + W
     ff = fa
     while ff:
         lsb = ff & -ff
-        q.append(n - lsb.bit_length() + W)
+        append(base - lsb.bit_length())
         ff ^= lsb
     e += W
     while q:
@@ -277,9 +279,8 @@ def solve(block):
         # Estimate the open-cell fraction from four samples; it only
         # steers the choice of strategy.
         step = n // 4
-        ws = 0
-        for i in range(0, n, step):
-            ws += block[i:i + 4096].count(b"#")
+        ws = sum(block[i:i + 4096].count(b"#")
+                 for i in range(0, n, step))
         f = 1 - ws / 16384
     else:
         f = 1 - block.count(b"#") / (rows * C)
