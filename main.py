@@ -1,4 +1,11 @@
 import os
+import sys
+
+# The checker runs `python3 -P -s`, and -P keeps this script's own
+# directory off sys.path, so add it explicitly before importing the
+# sibling fastpath module.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from fastpath import adjacent_or_manhattan, has_wall_between
 
 # Byte translation tables.
 # _OPEN01: '.' 'S' 'E' -> '1', everything else (walls, newlines) -> '0',
@@ -266,12 +273,12 @@ def solve(block):
     e = block.find(b"E")
     sr, sc = divmod(s, W)
     er, ec = divmod(e, W)
-    m = abs(sr - er) + abs(sc - ec)
+    m = adjacent_or_manhattan(sr, sc, er, ec)
     if m == 1:
         # S next to E: the direct step is always a shortest path, so
         # skip the wall scan and every search strategy entirely.
         return 1
-    if b"#" not in block:
+    if not has_wall_between(block):
         return m
     n = len(block)
     rows = (n + 1) // W
